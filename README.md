@@ -1,18 +1,26 @@
-# BloodLink
+# 🩸 BloodLink
 
-Application Laravel de gestion de dons de sang avec trois profils:
+**BloodLink** est une application web développée avec Laravel permettant de faciliter la gestion des dons de sang en connectant efficacement donneurs et demandeurs.
 
-- `donneur`
-- `demandeur`
-- `admin`
+---
 
-## Stack
+## 👥 Profils utilisateurs
 
-- Laravel 13
-- React + Inertia
-- MySQL / WampServer
+* 🧑‍⚕️ **Admin** : gestion globale de la plateforme
+* ❤️ **Donneur** : proposer un don de sang
+* 🆘 **Demandeur** : créer des demandes urgentes
 
-## Installation
+---
+
+## ⚙️ Stack technique
+
+* Laravel 13
+* React + Inertia.js
+* MySQL (WampServer)
+
+---
+
+## 🚀 Installation
 
 ```bash
 composer install
@@ -21,7 +29,9 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Configurez ensuite MySQL dans `.env`:
+### 🔧 Configuration de la base de données
+
+Dans le fichier `.env` :
 
 ```env
 DB_CONNECTION=mysql
@@ -32,37 +42,48 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-## Donnees de demo
+---
 
-Une fois MySQL lance dans Wamp et la base `blood_donation_app` creee dans phpMyAdmin, executez:
+## 🗄️ Initialisation des données
+
+Assurez-vous que :
+
+* WampServer est lancé
+* La base `blood_donation_app` existe
+
+Puis exécutez :
 
 ```bash
 php artisan migrate
 php artisan db:seed
 ```
 
-Comptes initiaux:
+### 🔑 Comptes de test
 
-- `admin@bloodlink.test` / `password`
-- `donneur@bloodlink.test` / `password`
-- `demandeur@bloodlink.test` / `password`
+| Rôle      | Email                                                       | Mot de passe |
+| --------- | ----------------------------------------------------------- | ------------ |
+| Admin     | [admin@bloodlink.test](mailto:admin@bloodlink.test)         | password     |
+| Donneur   | [donneur@bloodlink.test](mailto:donneur@bloodlink.test)     | password     |
+| Demandeur | [demandeur@bloodlink.test](mailto:demandeur@bloodlink.test) | password     |
 
-## Lancer le projet
+---
+
+## ▶️ Lancer le projet
 
 ```bash
 composer run dev
 ```
 
-## Deploiement
+---
 
-### Option recommandee
+## ☁️ Déploiement
 
-Laravel Cloud:
+### Option recommandée : Laravel Cloud
 
-- relier le repository Git
-- creer une base MySQL
-- definir les variables `.env`
-- lancer les commandes de build et de deploiement:
+1. Connecter le repository GitHub
+2. Créer une base de données MySQL
+3. Configurer les variables d’environnement
+4. Exécuter :
 
 ```bash
 composer install --no-dev --optimize-autoloader
@@ -73,12 +94,15 @@ npm ci
 npm run build
 ```
 
-### Variables minimales
+---
+
+## 🔐 Variables d’environnement minimales
 
 ```env
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://votre-domaine.com
+
 DB_CONNECTION=mysql
 DB_HOST=...
 DB_PORT=3306
@@ -86,3 +110,11 @@ DB_DATABASE=...
 DB_USERNAME=...
 DB_PASSWORD=...
 ```
+
+---
+
+## 💡 Objectif
+
+Faciliter et accélérer la mise en relation entre donneurs de sang et patients, afin de **sauver des vies plus efficacement**.
+
+---
