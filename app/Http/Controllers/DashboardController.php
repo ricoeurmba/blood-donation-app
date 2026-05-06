@@ -11,13 +11,17 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    /**
+     * Point d'entree principal du tableau de bord.
+     * On renvoie une page Inertia differente selon le role.
+     */
     public function __invoke(Request $request): Response
     {
         /** @var User $user */
         $user = $request->user();
         $donorSearch = $this->donorSearchFilters($request);
 
-        return Inertia::render('dashboard', [
+        return Inertia::render($this->dashboardComponentFor($user), [
             'stats' => $this->statsFor($user),
             'bloodRequests' => $this->bloodRequestsFor($user),
             'donationOffers' => $this->donationOffersFor($user),
@@ -52,6 +56,21 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * Choisit la page front a afficher pour le role connecte.
+     */
+    private function dashboardComponentFor(User $user): string
+    {
+        return match (true) {
+            $user->isAdmin() => 'admin/overview',
+            $user->isDonor() => 'donor/overview',
+            default => 'requester/overview',
+        };
+    }
+
+    /**
+     * Normalise les filtres de recherche de donneurs.
+     */
     private function donorSearchFilters(Request $request): array
     {
         $bloodType = $request->string('blood_type')->toString();
@@ -63,6 +82,9 @@ class DashboardController extends Controller
         ];
     }
 
+    /**
+     * Construit les KPI differents selon le role.
+     */
     private function statsFor(User $user): array
     {
         if ($user->isAdmin()) {
@@ -76,7 +98,7 @@ class DashboardController extends Controller
 
         if ($user->isDonor()) {
             return [
-                ['label' => 'Demandes compatibles', 'value' => BloodRequest::whereIn('status', [BloodRequest::STATUS_PENDING, BloodRequest::STATUS_APPROVED])->where('blood_type', $user->blood_type)->count()],
+                ['label' => 'Demandes compatibles', 'value' => BloodRequest::whereIn('status', [BloodRequest::STATUS_PENDING, BloodRequest::STATUS_APPROVED])->whereIn('blood_type', User::compatibleRecipientBloodTypes($user->blood_type))->count()],
                 ['label' => 'Mes propositions', 'value' => DonationOffer::where('donor_id', $user->id)->count()],
                 ['label' => 'Dons confirmes', 'value' => DonationOffer::where('donor_id', $user->id)->where('status', DonationOffer::STATUS_COMPLETED)->count()],
                 ['label' => 'Disponibilite', 'value' => $user->is_available ? 'Disponible' : 'A confirmer'],
@@ -91,6 +113,9 @@ class DashboardController extends Controller
         ];
     }
 
+    /**
+     * Charge les demandes de sang visibles par le role courant.
+     */
     private function bloodRequestsFor(User $user): array
     {
         $query = BloodRequest::query()->with(['requester', 'offers.donor'])->latest();
@@ -99,7 +124,7 @@ class DashboardController extends Controller
             $query->whereIn('status', [BloodRequest::STATUS_PENDING, BloodRequest::STATUS_APPROVED]);
 
             if ($user->blood_type) {
-                $query->where('blood_type', $user->blood_type);
+                $query->whereIn('blood_type', User::compatibleRecipientBloodTypes($user->blood_type));
             }
         }
 
@@ -144,6 +169,9 @@ class DashboardController extends Controller
             ])->values()->all();
     }
 
+    /**
+     * Charge les offres de dons reliees a l'utilisateur courant.
+     */
     private function donationOffersFor(User $user): array
     {
         $query = DonationOffer::query()->with(['bloodRequest.requester', 'donor'])->latest();
@@ -180,9 +208,12 @@ class DashboardController extends Controller
             ])->values()->all();
     }
 
+    /**
+     * Vue reduite des utilisateurs pour le tableau de bord admin.
+     */
     private function usersForAdmin(): array
     {
-        return User::query()->latest()->limit(20)->get()
+        return User::query()->latest()->limit(8)->get()
             ->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -196,6 +227,9 @@ class DashboardController extends Controller
             ])->values()->all();
     }
 
+    /**
+     * Recherche de donneurs pour l'admin et le demandeur.
+     */
     private function matchingDonorsFor(User $user, array $filters): array
     {
         $query = User::query()

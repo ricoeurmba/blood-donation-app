@@ -45,6 +45,21 @@ class User extends Authenticatable
         'AB+' => ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
     ];
 
+    /**
+     * Inverse pratique de la matrice ABO/Rhesus.
+     * Permet de savoir pour quels receveurs un donneur peut donner.
+     */
+    public const DONOR_COMPATIBILITY = [
+        'O-' => ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
+        'O+' => ['O+', 'A+', 'B+', 'AB+'],
+        'A-' => ['A-', 'A+', 'AB-', 'AB+'],
+        'A+' => ['A+', 'AB+'],
+        'B-' => ['B-', 'B+', 'AB-', 'AB+'],
+        'B+' => ['B+', 'AB+'],
+        'AB-' => ['AB-', 'AB+'],
+        'AB+' => ['AB+'],
+    ];
+
     protected function casts(): array
     {
         return [
@@ -88,5 +103,17 @@ class User extends Authenticatable
         }
 
         return self::BLOOD_COMPATIBILITY[$recipientBloodType];
+    }
+
+    /**
+     * Retourne les groupes de receveurs compatibles avec le donneur.
+     */
+    public static function compatibleRecipientBloodTypes(?string $donorBloodType): array
+    {
+        if (! $donorBloodType || ! array_key_exists($donorBloodType, self::DONOR_COMPATIBILITY)) {
+            return self::BLOOD_TYPES;
+        }
+
+        return self::DONOR_COMPATIBILITY[$donorBloodType];
     }
 }
